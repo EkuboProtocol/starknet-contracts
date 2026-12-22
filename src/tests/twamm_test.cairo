@@ -2706,13 +2706,13 @@ mod PlaceOrderOnBothSides {
         // token0 reward rate = (5,000 - 2499.873684315946883792) / 2.4509803922 = 1,020.05153678114
         // token1 reward rate = (5,000 + 4999.494771123186662264) / 2.4509803922 = 4,079.7938665465
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315947842004);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315946883792);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123188578496);
+        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123186662264);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 80816808930443651760813828494239);
-        assert_eq!(reward_rate.value1, 323234571489130460249292405653163);
+        assert_eq!(reward_rate.value0, 80816808930443682735103260614488);
+        assert_eq!(reward_rate.value1, 323234571489130398306919958751381);
 
         // Withdraw proceeds for order1
         positions.withdraw_proceeds_from_sale_to_self(order1_id, order1_key);
@@ -2722,7 +2722,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 4,079.7938665465 * 2.4509803922
         //        ~= 9,999.4947711233 tokens
-        assert_eq!(event.amount, 9999494771123188578494);
+        assert_eq!(event.amount, 9999494771123186662262);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -2732,7 +2732,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 1,020.05153678114 * 2.4509803922
         //        ~= 2,500.1263156841 tokens
-        assert_eq!(event.amount, 2500126315684052157994);
+        assert_eq!(event.amount, 2500126315684053116206);
 
         // withdraw the remaining proceeds after order expires
 
@@ -2772,13 +2772,13 @@ mod PlaceOrderOnBothSides {
         // token1 reward rate = (5,000 - 2499.623696949194922069) / 2.4509803922 = 1,020.1535316268
 
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499623696949195880089);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499623696949194922069);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4998495022657375226215);
+        assert_eq!(swapped_event.delta.amount1.mag, 4998495022657373310749);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 161641698725092874797143129109278);
-        assert_eq!(reward_rate.value1, 646436826018820399037308779701797);
+        assert_eq!(reward_rate.value0, 161641698725092936739515576011059);
+        assert_eq!(reward_rate.value1, 646436826018820275177324905072491);
 
         // Withdraw proceeds for order1
         positions.withdraw_proceeds_from_sale_to_self(order1_id, order1_key);
@@ -2788,7 +2788,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 4,079.3859691724 * 2.4509803922
         //        ~= 9,998.4950226573 tokens
-        assert_eq!(event.amount, 9998495022657375226213);
+        assert_eq!(event.amount, 9998495022657373310747);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -2798,7 +2798,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 1,020.1535316268 * 2.4509803922
         //        ~= 2,500.3763030509 tokens
-        assert_eq!(event.amount, 2500376303050804119909);
+        assert_eq!(event.amount, 2500376303050805077929);
     }
 
     #[test]
@@ -2914,13 +2914,13 @@ mod PlaceOrderOnBothSides {
         // 4,079.7938666656 token1 reward rate = (4,999.999999884 - 2499.873684315946883792) /
         // 2.4509803921 ~= 1,020.05153677543
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315947842004);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315946883792);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123188578496);
+        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123186662264);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 80816808930443651760813828501916);
-        assert_eq!(reward_rate.value1, 323234571489130460249292405683869);
+        assert_eq!(reward_rate.value0, 80816808930443682735103260622166);
+        assert_eq!(reward_rate.value1, 323234571489130398306919958782087);
 
         set_block_timestamp_global(order_end_time + 1);
         twamm.execute_virtual_orders(state_key);
@@ -2959,13 +2959,13 @@ mod PlaceOrderOnBothSides {
         // 2.4509803921 ~= 1,020.1535316211
 
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499623696949195880089);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499623696949194922069);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4998495022657375226215);
+        assert_eq!(swapped_event.delta.amount1.mag, 4998495022657373310749);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 161641698725092874797143129124633);
-        assert_eq!(reward_rate.value1, 646436826018820399037308779763206);
+        assert_eq!(reward_rate.value0, 161641698725092936739515576026415);
+        assert_eq!(reward_rate.value1, 646436826018820275177324905133899);
 
         // Withdraw proceeds for order1
         set_caller_address_once(positions.contract_address, owner0);
@@ -2976,7 +2976,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = (4,079.7938666656 + 4,079.3859692915) * 1.225490196
         //        ~= 9,998.9948963663 tokens
-        assert_eq!(event.amount, 9998994896890281902354);
+        assert_eq!(event.amount, 9998994896890279986505);
 
         // Withdraw proceeds for order2
         set_caller_address_once(positions.contract_address, owner1);
@@ -2987,7 +2987,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = (4,079.7938666656 + 4,079.3859692915) * 1.225490196
         //        ~= 9,998.9948963663 tokens
-        assert_eq!(event.amount, 9998994896890281902354);
+        assert_eq!(event.amount, 9998994896890279986505);
 
         // Withdraw proceeds for order3
         set_caller_address_once(positions.contract_address, owner0);
@@ -2998,7 +2998,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = (1,020.05153677543 + 1,020.1535316211) * 1.225490196
         //        ~= 2,500.2513091495 tokens
-        assert_eq!(event.amount, 2500251309367428138952);
+        assert_eq!(event.amount, 2500251309367429097068);
 
         // Withdraw proceeds for order4
         set_caller_address_once(positions.contract_address, owner1);
@@ -3009,7 +3009,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = (1,020.05153677543 + 1,020.1535316211) * 1.225490196
         //        ~= 2,500.2513091495 tokens
-        assert_eq!(event.amount, 2500251309367428138952);
+        assert_eq!(event.amount, 2500251309367429097068);
     }
 
     #[test]
@@ -3114,11 +3114,11 @@ mod PlaceOrderOnBothSides {
         assert_eq!(swapped_event.delta.amount0.sign, false);
         assert_eq!(swapped_event.delta.amount0.mag, 492129291394822418);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 32981569373828693533079534);
+        assert_eq!(swapped_event.delta.amount1.mag, 32981569373828693521176462);
 
         let reward_rate = twamm.get_reward_rate(state_key);
         assert_eq!(reward_rate.value0, 0x21ac2195f0fdd994baf61);
-        assert_eq!(reward_rate.value1, 10822947535895846779414836246191870836720);
+        assert_eq!(reward_rate.value1, 10822947535895846775567157473025113932094);
 
         // Withdraw proceeds for order1
         positions.withdraw_proceeds_from_sale_to_self(order1_id, order1_key);
@@ -3128,7 +3128,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 136,604,803,053.9637769619 * 0.0002450980392
         //        ~= 33,481,569.3738286935 tokens
-        assert_eq!(event.amount, 33481569373828693533079532);
+        assert_eq!(event.amount, 33481569373828693521176460);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -3173,13 +3173,13 @@ mod PlaceOrderOnBothSides {
         // token1 reward rate = (500,000 + 16,435,997.977911462045022653) / 0.0002450980392 =
         // 69,098,871,754.301092936
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 484846500277456574);
+        assert_eq!(swapped_event.delta.amount0.mag, 484846500277456573);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 16435997977911462046447547);
+        assert_eq!(swapped_event.delta.amount1.mag, 16435997977911462045022653);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 7442596134135909449644066);
-        assert_eq!(reward_rate.value1, 16297524176447550573952502577853100130768);
+        assert_eq!(reward_rate.value0, 7442596134135909772894969);
+        assert_eq!(reward_rate.value1, 16297524176447550569644225532424134536414);
 
         assert_eq!(virtual_orders_executed_event.key.token0, state_key.token0);
         assert_eq!(virtual_orders_executed_event.key.token1, state_key.token1);
@@ -3195,7 +3195,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 69,098,871,754.301092936 * 0.0002450980392
         //        ~= 16,935,997.977911462 tokens
-        assert_eq!(event.amount, 16935997977911462046447545);
+        assert_eq!(event.amount, 16935997977911462045022651);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -3205,7 +3205,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 0.00006182627887 * 245.09803921569
         //        ~= 0.01515349972 tokens
-        assert_eq!(event.amount, 15153499722543424);
+        assert_eq!(event.amount, 15153499722543425);
     }
 
     #[test]
@@ -3527,13 +3527,13 @@ mod PlaceOrderOnBothSides {
         // token0 reward rate = (5,000 + 4999.494771123186662264) / 2.4509803922 = 4,079.7938665465
         // token1 reward rate = (5,000 - 2499.873684315946883792) / 2.4509803922 = 1,020.05153678114
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315947842004);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315946883792);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123188578496);
+        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123186662264);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 80816808930443651760813828494239);
-        assert_eq!(reward_rate.value1, 323234571489130460249292405653163);
+        assert_eq!(reward_rate.value0, 80816808930443682735103260614488);
+        assert_eq!(reward_rate.value1, 323234571489130398306919958751381);
 
         // calculate sqrt_ratio_after for initial swap using parameters from twamm swap
         // essentially checks that the initial swap is executed with the correct price (price set by
@@ -3556,7 +3556,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 4,079.7938665465 * 2.4509803922
         //        ~= 9,999.4947711233 tokens
-        assert_eq!(event.amount, 9999494771123188578494);
+        assert_eq!(event.amount, 9999494771123186662262);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -3566,7 +3566,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 1,020.05153678114 * 2.4509803922
         //        ~= 2,500.1263156841 tokens
-        assert_eq!(event.amount, 2500126315684052157994);
+        assert_eq!(event.amount, 2500126315684053116206);
     }
 
     #[test]
@@ -3683,13 +3683,13 @@ mod PlaceOrderOnBothSides {
         // token0 reward rate = (5,000 + 4999.494771123186662264) / 2.4509803922 = 4,079.7938665465
         // token1 reward rate = (5,000 - 2499.873684315946883792) / 2.4509803922 = 1,020.05153678114
         assert_eq!(swapped_event.delta.amount0.sign, false);
-        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315947842004);
+        assert_eq!(swapped_event.delta.amount0.mag, 2499873684315946883792);
         assert_eq!(swapped_event.delta.amount1.sign, true);
-        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123188578496);
+        assert_eq!(swapped_event.delta.amount1.mag, 4999494771123186662264);
 
         let reward_rate = twamm.get_reward_rate(state_key);
-        assert_eq!(reward_rate.value0, 80816808930443651760813828494239);
-        assert_eq!(reward_rate.value1, 323234571489130460249292405653163);
+        assert_eq!(reward_rate.value0, 80816808930443682735103260614488);
+        assert_eq!(reward_rate.value1, 323234571489130398306919958751381);
 
         // zero position update
         let _event: PositionUpdated = logger.pop_log(core.contract_address).unwrap();
@@ -3722,7 +3722,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 4,079.7938665465 * 2.4509803922
         //        ~= 9,999.4947711233 tokens
-        assert_eq!(event.amount, 9999494771123188578494);
+        assert_eq!(event.amount, 9999494771123186662262);
 
         // Withdraw proceeds for order2
         positions.withdraw_proceeds_from_sale_to_self(order2_id, order2_key);
@@ -3732,7 +3732,7 @@ mod PlaceOrderOnBothSides {
         // amount  = reward_rate * sale_rate
         //         = 1,020.05153678114 * 2.4509803922
         //        ~= 2,500.1263156841 tokens
-        assert_eq!(event.amount, 2500126315684052157994);
+        assert_eq!(event.amount, 2500126315684053116206);
     }
 }
 

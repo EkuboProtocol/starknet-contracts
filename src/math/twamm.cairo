@@ -1,3 +1,4 @@
+use core::cmp::{max, min};
 use core::num::traits::{Sqrt, Zero};
 use core::traits::{Into, TryInto};
 use crate::math::exp::exp;
@@ -18,6 +19,11 @@ pub mod constants {
 
     // ~ ln(2**128) * 2**64
     pub const EXPONENT_LIMIT: u128 = 1623313478486440542208;
+
+    // 2**-32 as a 64.64 number. Below this exponent, e**x is computed as 1 + x with 128 fractional
+    // bits, because a 64.64 exponent does not have enough precision. The terms that are left out
+    // are less than 2**-33 relative to the price movement.
+    pub const SMALL_EXPONENT_LIMIT: u128 = 0x100000000;
 
     // min and max usable prices
     pub const MAX_USABLE_TICK_MAGNITUDE: u128 = 88368108;
@@ -87,17 +93,21 @@ pub fn calculate_next_sqrt_ratio(
         let result_mul: u256 = sqrt_sale_rate.into() * (0x200000000 * time_elapsed.into());
 
         let l: u256 = liquidity.into();
-        let exponent = div(
-            u256 { high: result_mul.high, low: result_mul.low },
-            l.try_into().expect('DIV_ZERO_LIQUIDITY'),
-            round_up,
-        );
+        let l_non_zero = l.try_into().expect('DIV_ZERO_LIQUIDITY');
+        // a smaller exponent is a smaller price movement, so we always round down to round towards
+        // the current price
+        let exponent = div(result_mul, l_non_zero, false);
 
         if (exponent.low > constants::EXPONENT_LIMIT || exponent.high.is_non_zero()) {
             // sale_rate * t >> liquidity
             sqrt_sale_ratio
         } else {
-            let e = exp(exponent.low);
+            let e = if (exponent.low < constants::SMALL_EXPONENT_LIMIT) {
+                // result_mul < 2**32 * liquidity <= 2**160, so this cannot overflow
+                constants::X128 + div(result_mul * constants::X64_u256, l_non_zero, false)
+            } else {
+                exp(exponent.low)
+            };
 
             let term1 = e - c;
             let term2 = e + c;
@@ -110,8 +120,15 @@ pub fn calculate_next_sqrt_ratio(
                     .expect('NEXT_SQRT_RATIO_TERM1_OVERFLOW')
             };
 
-            muldiv(sqrt_sale_ratio, scale, constants::X128, round_up)
-                .expect('NEXT_SQRT_RATIO_OVERFLOW')
+            let next = muldiv(sqrt_sale_ratio, scale, constants::X128, round_up)
+                .expect('NEXT_SQRT_RATIO_OVERFLOW');
+
+            // the rounding of c and scale must not move the price away from the sale ratio
+            if (round_up) {
+                min(next, sqrt_ratio)
+            } else {
+                max(next, sqrt_ratio)
+            }
         }
     };
 

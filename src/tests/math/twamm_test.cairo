@@ -462,7 +462,7 @@ mod TWAMMMathTest {
             fee: 0,
         );
         // sqrt_ratio ~= .99
-        assert_eq!(next_sqrt_ratio, 340282366920938463305873545376503282647);
+        assert_eq!(next_sqrt_ratio, 340282366920938463310247542317352567102);
 
         // very low liquidity
         let next_sqrt_ratio = calculate_next_sqrt_ratio(
@@ -475,6 +475,75 @@ mod TWAMMMathTest {
         );
         // sqrt_ratio will be sqrt_sale_ratio
         assert_eq!(next_sqrt_ratio, 107606732706330320687810575726449262521);
+    }
+
+    // Sells amount0 and amount1 at a price of 1, and returns the amounts that the pool receives
+    fn swapped_amounts(liquidity: u128, amount0: u128, amount1: u128) -> (u128, u128) {
+        let next_sqrt_ratio = calculate_next_sqrt_ratio(
+            sqrt_ratio: constants::X128,
+            :liquidity,
+            token0_sale_rate: amount0 * constants::X32_u128,
+            token1_sale_rate: amount1 * constants::X32_u128,
+            time_elapsed: 1,
+            fee: 0,
+        );
+        if next_sqrt_ratio >= constants::X128 {
+            (0, amount1_delta(next_sqrt_ratio, constants::X128, liquidity, false))
+        } else {
+            (amount0_delta(next_sqrt_ratio, constants::X128, liquidity, false), 0)
+        }
+    }
+
+    // |actual - expected| <= expected / 10**6 + 1
+    fn assert_close(actual: u128, expected: u128) {
+        let diff = if actual > expected {
+            actual - expected
+        } else {
+            expected - actual
+        };
+        assert(diff <= expected / 1000000 + 1, 'not close');
+    }
+
+    // The exponent is less than 1 unit of 2**-64 in the first case, which used to be truncated to 0
+    // when the price increases. The price did not move at all, and the whole token1 amount went to
+    // the token0 sellers.
+    #[test]
+    fn test_small_exponent_price_increases() {
+        let liquidity: u128 = 10000000000000000000000000; // 1e25
+        for amount1 in array![70000000000_u128, 270000000000, 100000000000000].span() {
+            let (swapped0, swapped1) = swapped_amounts(liquidity, 1, *amount1);
+            assert(swapped0 == 0, 'token0 is not swapped');
+            assert_close(swapped1, *amount1);
+        }
+    }
+
+    // The exponent used to be rounded up when the price decreases, away from the current price
+    #[test]
+    fn test_small_exponent_price_decreases() {
+        let liquidity: u128 = 10000000000000000000000000; // 1e25
+        for amount0 in array![70000000000_u128, 270000000000, 100000000000000].span() {
+            let (swapped0, swapped1) = swapped_amounts(liquidity, *amount0, 1);
+            assert(swapped1 == 0, 'token1 is not swapped');
+            assert_close(swapped0, *amount0);
+
+            // half of the amount is matched with the other side
+            let (swapped0, _) = swapped_amounts(liquidity, *amount0, *amount0 / 2);
+            assert_close(swapped0, *amount0 / 2);
+        }
+    }
+
+    // The two ways to compute e**x agree where one takes over from the other
+    #[test]
+    fn test_small_exponent_limit_is_continuous() {
+        // the exponent is amount * 2**65 / liquidity, or 2**32 at this liquidity
+        let amount: u128 = 100000000000000000; // 1e17
+        let liquidity = amount * 0x200000000;
+        for l in array![liquidity / 1000000 * 999999, liquidity / 1000000 * 1000001].span() {
+            let (_, swapped1) = swapped_amounts(*l, amount, amount);
+            assert(swapped1 == 0, 'balanced');
+            let (_, swapped1) = swapped_amounts(*l, amount / 2, amount * 2);
+            assert_close(swapped1, amount * 2 - amount / 2);
+        }
     }
 }
 
