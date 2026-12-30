@@ -8,23 +8,34 @@ on:
     branches:
       - main
 
+concurrency:
+  group: fast-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   unit:
-    name: Unit Tests
+    name: Unit Tests (${{ matrix.partition }}/6)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3, 4, 5, 6]
     env:
       FUZZER_RUNS: ${{ vars.FUZZER_RUNS || '1024' }}
     steps:
       - uses: actions/checkout@v4
 
-      - parallel:
-          - name: Setup Starknet Foundry
-            uses: foundry-rs/setup-snfoundry@v3
+      - name: Setup Starknet Foundry
+        uses: foundry-rs/setup-snfoundry@v3
+        with:
+          tool-versions: .tool-versions
 
-          - name: Setup Scarb
-            uses: software-mansion/setup-scarb@v1
-            with:
-              scarb-lock: ./Scarb.lock
+      - name: Setup Scarb
+        uses: software-mansion/setup-scarb@v1
+        with:
+          tool-versions: .tool-versions
+          scarb-lock: ./Scarb.lock
 
+      # Partition test cases, keeping every fuzz case's full run count.
       - name: Run tests
-        run: snforge test --fuzzer-runs "$FUZZER_RUNS"
+        run: snforge test --partition ${{ matrix.partition }}/${{ strategy.job-total }} --fuzzer-runs "$FUZZER_RUNS"
